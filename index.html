@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雷電ADB批次安裝APK</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f1f5f9;
+      --heading: #ffffff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --warning-text: #fde68a;
+      --code-bg: #020617;
+      --code-text: #7dd3fc;
+      --dos-text: #4ade80;
+      --output-bg: #0b1120;
+      --chip-bg: #0f172a;
+      --chip-checked-bg: rgba(56, 189, 248, 0.12);
+      --sec-btn-bg: #334155;
+      --sec-btn-hover: #475569;
+      --seg-bg: rgba(10, 22, 36, 0.9);
+      --seg-border: rgba(56, 189, 248, 0.25);
+      --seg-text: #8ba3b8;
+      --seg-hover: #e0f2fe;
+      --seg-active-bg: rgba(56, 189, 248, 0.18);
+      --seg-active-text: #38bdf8;
+      --seg-active-ring: rgba(56, 189, 248, 0.55);
+    }
+
+    body.light-theme {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --text: #0f172a;
+      --heading: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --success: #16a34a;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --code-bg: #f1f5f9;
+      --code-text: #0369a1;
+      --dos-text: #15803d;
+      --output-bg: #ffffff;
+      --chip-bg: #f8fafc;
+      --chip-checked-bg: rgba(2, 132, 199, 0.12);
+      --sec-btn-bg: #e2e8f0;
+      --sec-btn-hover: #cbd5e1;
+      --seg-bg: #e2e8f0;
+      --seg-border: #cbd5e1;
+      --seg-text: #475569;
+      --seg-hover: #0f172a;
+      --seg-active-bg: #ffffff;
+      --seg-active-text: #0284c7;
+      --seg-active-ring: rgba(2, 132, 199, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 64px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      color: var(--heading);
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .theme-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .theme-btn:hover {
+      background: var(--sec-btn-hover);
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .step-badge {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin: 0;
+      color: var(--heading);
+    }
+
+    .step-desc {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .step-desc strong {
+      color: var(--accent);
+      background: var(--chip-checked-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .hint-box {
+      background: var(--warning-bg);
+      border-left: 3px solid var(--warning);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--warning-text);
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9rem;
+      transition: border-color 0.15s, background-color 0.2s, color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .cmd-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .cmd-bar code {
+      flex: 1;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.88rem;
+      color: var(--code-text);
+      word-break: break-all;
+    }
+
+    button {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.05s, color 0.15s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.secondary {
+      background: var(--sec-btn-bg);
+      color: var(--text);
+    }
+
+    button.secondary:hover {
+      background: var(--sec-btn-hover);
+    }
+
+    button.copied {
+      background: var(--success) !important;
+      color: #ffffff !important;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--chip-bg);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: Consolas, monospace;
+      font-size: 0.88rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip-item input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .chip-item.checked {
+      border-color: var(--accent);
+      background: var(--chip-checked-bg);
+    }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .sub-panel {
+      background: var(--chip-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .output-card {
+      background: var(--output-bg);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 24px;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .output-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--heading);
+    }
+
+    .segmented-tabs {
+      display: inline-flex;
+      background: var(--seg-bg);
+      border: 1px solid var(--seg-border);
+      border-radius: 8px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--seg-text);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .seg-btn:hover {
+      background: transparent;
+      color: var(--seg-hover);
+    }
+
+    .seg-btn.active {
+      background: var(--seg-active-bg);
+      color: var(--seg-active-text);
+      box-shadow: inset 0 0 0 1px var(--seg-active-ring);
+    }
+
+    .dos-output {
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92rem;
+      color: var(--dos-text);
+      word-break: break-all;
+      white-space: pre-wrap;
+      margin: 0 0 14px;
+      min-height: 54px;
+    }
+
+    .copy-big {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+    }
+
+    .empty-note {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>雷電ADB批次安裝APK</h1>
+        <p>用來批次處理安裝/解安裝APK作業+繞過"從GooglePlay取得應用程式"</p>
+      </div>
+      <button type="button" id="themeToggleBtn" class="theme-btn" onclick="toggleTheme()">切換白色版面</button>
+    </header>
+
+    <!-- Step 1 -->
+    <section class="step-card">
+      <div class="step-header">
+        <span class="step-badge">Step 1</span>
+        <h2 class="step-title">開啟目標模擬器的 ADB 偵錯</h2>
+      </div>
+      <p class="step-desc">
+        在雷電多開器中保持<strong>多開關閉狀態</strong>，依序點擊<strong>「更多 → 批次設定 → 其他 → ADB 偵錯」</strong>，改為<strong>「開啟本地連接」</strong>並儲存。
+      </p>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="step-card">
+      <div class="step-header">
+        <span class="step-badge">Step 2</span>
+        <h2 class="step-title">前往 ADB 所在資料夾開啟 CMD</h2>
+      </div>
+      <p class="step-desc">
+        打開<strong>雷電模擬器安裝資料夾</strong>（對雷電模擬器按右鍵 → 開啟檔案位置），點擊資料夾上方<strong>網址列輸入 cmd 按 Enter</strong>。若已開好 CMD，也可直接複製下方指令切換路徑：
+      </p>
+      <label for="adbDirInput">雷電模擬器資料夾路徑（可依版本修改，如 LDPlayer9 / LDPlayer14）</label>
+      <input type="text" id="adbDirInput" value="C:\LDPlayer\LDPlayer14" />
+      <div class="cmd-bar" style="margin-top: 8px; margin-bottom: 0;">
+        <code id="cdCmdPreview">cd /d "C:\LDPlayer\LDPlayer14"</code>
+        <button type="button" onclick="copyText('cdCmdPreview', this)">複製指令</button>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="step-card">
+      <div class="step-header">
+        <span class="step-badge">Step 3</span>
+        <h2 class="step-title">查詢並勾選要安裝的多開ADB代號</h2>
+      </div>
+      <p class="step-desc">在 CMD 執行下方指令，然後把 CMD 印出來的文字整段複製貼進下方框框</p>
+      <div class="cmd-bar">
+        <code id="devicesCmd">adb devices</code>
+        <button type="button" onclick="copyText('devicesCmd', this)">複製指令</button>
+      </div>
+      <label for="devicesPaste">貼上 <code>adb devices</code> 的輸出結果：</label>
+      <textarea id="devicesPaste" placeholder="範例（連提示字元一起貼也沒關係）：
+C:\LDPlayer\LDPlayer14>adb devices
+List of devices attached
+emulator-1234   device
+emulator-5678   device"></textarea>
+
+      <div class="toolbar-row">
+        <span style="font-size: 0.88rem; color: var(--muted);">勾選要執行安裝或移除的模擬器：</span>
+        <div class="toolbar-actions">
+          <button type="button" class="secondary" onclick="toggleAllDevices(true)">全選</button>
+          <button type="button" class="secondary" onclick="toggleAllDevices(false)">全不選</button>
+        </div>
+      </div>
+      <div id="deviceList" class="chip-list">
+        <span class="empty-note">貼上上方輸出後，這裡會自動出現 emulator-xxxx 勾選項目</span>
+      </div>
+    </section>
+
+    <!-- Step 4 & 5 -->
+    <section class="step-card">
+      <div class="step-header">
+        <span class="step-badge">Step 4 & 5</span>
+        <h2 class="step-title">設定檔案路徑並列出實際分包（.apk）</h2>
+      </div>
+      <div class="hint-box">
+        提醒：若提取器抓出的是 <strong>.apks</strong> 或 <strong>.xapk</strong>，請先用 7-Zip / WinRAR 解壓縮到純英文路徑資料夾（若無法直接解壓，先把副檔名改成 <code>.zip</code> 再解壓），確保裡面出現 <code>base.apk</code> 與其他分包。
+      </div>
+      <label for="apkDirInput">存放 .apk 檔案的資料夾路徑（建議使用純英文路徑）：</label>
+      <input type="text" id="apkDirInput" value="C:\apk\apks_out" />
+
+      <p class="step-desc" style="margin-top: 12px;">在 CMD 執行下方指令列出該資料夾內所有 <code>.apk</code> 實際檔名，並把結果整段貼回下方框框</p>
+      <div class="cmd-bar">
+        <code id="dirCmdPreview">dir /b "C:\apk\apks_out\*.apk"</code>
+        <button type="button" onclick="copyText('dirCmdPreview', this)">複製指令</button>
+      </div>
+
+      <label for="apkPaste">貼上 <code>dir /b</code> 印出的 .apk 檔名清單：</label>
+      <textarea id="apkPaste" placeholder="範例（連提示字元與指令一起貼也沒關係）：
+C:\LDPlayer\LDPlayer14>dir /b &quot;C:\apk\apks_out\*.apk&quot;
+base.apk
+split_config.hdpi.apk
+split_config.x86_64.apk
+split_config.zh.apk"></textarea>
+
+      <div class="toolbar-row">
+        <span style="font-size: 0.88rem; color: var(--muted);">勾選要一起安裝的實際分包（預設全選）：</span>
+        <div class="toolbar-actions">
+          <button type="button" class="secondary" onclick="toggleAllApks(true)">全選</button>
+          <button type="button" class="secondary" onclick="toggleAllApks(false)">全不選</button>
+        </div>
+      </div>
+      <div id="apkList" class="chip-list">
+        <span class="empty-note">貼上上方檔名清單後，這裡會自動出現分包勾選項目</span>
+      </div>
+    </section>
+
+    <!-- Step 6 -->
+    <section class="step-card">
+      <div class="step-header">
+        <span class="step-badge">Step 6</span>
+        <h2 class="step-title">Google Play 商店來源偽裝設定</h2>
+      </div>
+      <label class="toggle-row" for="spoofPlayCheck">
+        <input type="checkbox" id="spoofPlayCheck" checked onchange="renderOutput()" />
+        <div>
+          <strong style="color: var(--heading);">偽裝成 Google Play 商店安裝（加上 <code>-i com.android.vending</code>）</strong>
+          <div style="font-size: 0.88rem; color: var(--muted); margin-top: 2px;">
+            開啟此選項可繞過大部分 App 啟動時跳出<strong>「請從 Google Play 取得應用程式」</strong>的安裝來源檢查。
+          </div>
+        </div>
+      </label>
+    </section>
+
+    <!-- Output Area -->
+    <section class="output-card">
+      <div class="output-header">
+        <h2>Step 7：執行安裝/解安裝指令</h2>
+        <div class="segmented-tabs" role="tablist" aria-label="指令模式切換">
+          <button type="button" id="tabInstall" class="seg-btn active" onclick="setMode('install')">安裝指令</button>
+          <button type="button" id="tabUninstall" class="seg-btn" onclick="setMode('uninstall')">移除指令</button>
+        </div>
+      </div>
+
+      <div id="uninstallPanel" style="display: none;">
+        <div class="sub-panel">
+          <label style="color: var(--heading); font-weight: 700;">1. 查詢第三方套件名稱（套用 Step 3 已勾選的所有模擬器，貼回會自動合併去重）</label>
+          <div class="cmd-bar" style="margin-top: 6px; margin-bottom: 10px;">
+            <code id="listPkgCmd">adb -s &lt;請先在 Step 3 勾選模擬器&gt; shell pm list packages -3</code>
+            <button type="button" onclick="copyText('listPkgCmd', this)">複製指令</button>
+          </div>
+
+          <label for="pkgPaste">貼上 <code>pm list packages -3</code> 的全部輸出結果（可多台一起貼）：</label>
+          <textarea id="pkgPaste" placeholder="範例：
+C:\LDPlayer\LDPlayer14>for %d in (emulator-5554 emulator-5556) do adb -s %d shell pm list packages -3
+package:com.ABC.client
+package:com.DEF.tw"></textarea>
+
+          <div class="toolbar-row">
+            <span style="font-size: 0.88rem; color: var(--muted);">勾選要解除安裝的套件（若某台沒裝該套件，CMD 會印出 Failure 並自動跳過繼續執行）：</span>
+            <div class="toolbar-actions">
+              <button type="button" class="secondary" onclick="toggleAllPkgs(true)">全選</button>
+              <button type="button" class="secondary" onclick="toggleAllPkgs(false)">全不選</button>
+            </div>
+          </div>
+          <div id="pkgList" class="chip-list">
+            <span class="empty-note">貼上套件清單後，這裡會自動出現可勾選的套件名稱</span>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <label for="pkgNameInput">或直接手動輸入 / 確認要解除安裝的套件名稱（多個可用空白或逗號分隔）：</label>
+          <input type="text" id="pkgNameInput" placeholder="例如：com.ABC.tw" oninput="renderOutput()" />
+
+          <label class="toggle-row" for="keepDataCheck" style="margin-top: 12px;">
+            <input type="checkbox" id="keepDataCheck" onchange="renderOutput()" />
+            <div>
+              <strong style="color: var(--heading);">保留應用程式資料（加上 <code>-k</code>）</strong>
+              <div style="font-size: 0.85rem; color: var(--muted); margin-top: 2px;">
+                預設不勾選：執行一般解除安裝，會連同登入紀錄與 App 資料一起清除；勾選後會保留資料（<code>uninstall -k</code>）。
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <pre id="finalDosOutput" class="dos-output">請先在 Step 3 貼上 adb devices 輸出，並在 Step 4 & 5 貼上 .apk 檔名清單...</pre>
+      <button type="button" class="copy-big" onclick="copyText('finalDosOutput', this)">複製指令</button>
+    </section>
+  </div>
+
+  <script>
+    let parsedDevices = [];
+    let selectedDevices = new Set();
+    let parsedApks = [];
+    let selectedApks = new Set();
+    let parsedPkgs = [];
+    let selectedPkgs = new Set();
+    let currentMode = 'install';
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light-theme');
+      const btn = document.getElementById('themeToggleBtn');
+      btn.textContent = isLight ? '切換深色版面' : '切換白色版面';
+    }
+
+    function stripInvisibleChars(str) {
+      return str.replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '');
+    }
+
+    function stripShellPrompt(line) {
+      let s = stripInvisibleChars(line).trim();
+      s = s.replace(/^(?:PS\s+)?[A-Za-z]:\\[^>]*>\s*/, '');
+      return s.trim();
+    }
+
+    function cleanPath(str) {
+      return stripInvisibleChars(str)
+        .trim()
+        .replace(/^["']+|["']+$/g, '')
+        .replace(/\\+$/, '');
+    }
+
+    function updateHelperCommands() {
+      const adbDir = cleanPath(document.getElementById('adbDirInput').value) || 'C:\\LDPlayer\\LDPlayer14';
+      const apkDir = cleanPath(document.getElementById('apkDirInput').value) || 'C:\\apk\\apks_out';
+      document.getElementById('cdCmdPreview').textContent = `cd /d "${adbDir}"`;
+      document.getElementById('dirCmdPreview').textContent = `dir /b "${apkDir}\\*.apk"`;
+      updateListPkgCmd();
+      renderOutput();
+    }
+
+    function updateListPkgCmd() {
+      const devices = parsedDevices.filter((d) => selectedDevices.has(d));
+      const cmdEl = document.getElementById('listPkgCmd');
+      if (!cmdEl) return;
+      if (devices.length === 0) {
+        cmdEl.textContent = 'adb -s <請先在 Step 3 勾選模擬器> shell pm list packages -3';
+      } else if (devices.length === 1) {
+        cmdEl.textContent = `adb -s ${devices[0]} shell pm list packages -3`;
+      } else {
+        cmdEl.textContent = `for %d in (${devices.join(' ')}) do adb -s %d shell pm list packages -3`;
+      }
+    }
+
+    function parseDevicesInput() {
+      const raw = document.getElementById('devicesPaste').value;
+      const lines = raw.split(/\r?\n/);
+      const found = [];
+
+      for (const line of lines) {
+        const cleaned = stripShellPrompt(line);
+        if (!cleaned || /^adb\s+devices\b/i.test(cleaned) || /^List of devices attached\b/i.test(cleaned)) {
+          continue;
+        }
+        const match = cleaned.match(/^([^\s]+)\s+device\b/i);
+        if (match && !found.includes(match[1])) {
+          found.push(match[1]);
+        }
+      }
+
+      parsedDevices = found;
+      selectedDevices = new Set(found);
+      renderDeviceChips();
+      updateListPkgCmd();
+      renderOutput();
+    }
+
+    function renderDeviceChips() {
+      const container = document.getElementById('deviceList');
+      if (parsedDevices.length === 0) {
+        container.innerHTML = '<span class="empty-note">尚未偵測到 status 為 device 的模擬器代號（請確認已貼上 adb devices 結果）</span>';
+        return;
+      }
+
+      container.innerHTML = '';
+      parsedDevices.forEach((dev) => {
+        const isChecked = selectedDevices.has(dev);
+        const label = document.createElement('label');
+        label.className = 'chip-item' + (isChecked ? ' checked' : '');
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = isChecked;
+        cb.onchange = () => {
+          if (cb.checked) {
+            selectedDevices.add(dev);
+            label.classList.add('checked');
+          } else {
+            selectedDevices.delete(dev);
+            label.classList.remove('checked');
+          }
+          updateListPkgCmd();
+          renderOutput();
+        };
+
+        const span = document.createElement('span');
+        span.textContent = dev;
+
+        label.appendChild(cb);
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+    }
+
+    function toggleAllDevices(state) {
+      if (state) {
+        selectedDevices = new Set(parsedDevices);
+      } else {
+        selectedDevices.clear();
+      }
+      renderDeviceChips();
+      updateListPkgCmd();
+      renderOutput();
+    }
+
+    function parseApksInput() {
+      const raw = document.getElementById('apkPaste').value;
+      const lines = raw.split(/\r?\n/);
+      const found = [];
+
+      for (const line of lines) {
+        let cleaned = stripShellPrompt(line);
+        if (!cleaned) continue;
+        if (/^dir\s+/i.test(cleaned)) continue;
+
+        cleaned = cleaned.replace(/^["']+|["']+$/g, '').trim();
+        if (!cleaned || /[*?]/.test(cleaned)) continue;
+
+        const fileName = cleaned.split(/[\\/]/).pop().replace(/^["']+|["']+$/g, '').trim();
+        if (/\.apk$/i.test(fileName) && !/[*?]/.test(fileName) && !found.includes(fileName)) {
+          found.push(fileName);
+        }
+      }
+
+      found.sort((a, b) => {
+        if (a.toLowerCase() === 'base.apk') return -1;
+        if (b.toLowerCase() === 'base.apk') return 1;
+        return a.localeCompare(b);
+      });
+
+      parsedApks = found;
+      selectedApks = new Set(found);
+      renderApkChips();
+      renderOutput();
+    }
+
+    function renderApkChips() {
+      const container = document.getElementById('apkList');
+      if (parsedApks.length === 0) {
+        container.innerHTML = '<span class="empty-note">尚未偵測到 .apk 檔名（請貼上 dir /b 輸出的檔名清單）</span>';
+        return;
+      }
+
+      container.innerHTML = '';
+      parsedApks.forEach((apk) => {
+        const isChecked = selectedApks.has(apk);
+        const label = document.createElement('label');
+        label.className = 'chip-item' + (isChecked ? ' checked' : '');
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = isChecked;
+        cb.onchange = () => {
+          if (cb.checked) {
+            selectedApks.add(apk);
+            label.classList.add('checked');
+          } else {
+            selectedApks.delete(apk);
+            label.classList.remove('checked');
+          }
+          renderOutput();
+        };
+
+        const span = document.createElement('span');
+        span.textContent = apk;
+
+        label.appendChild(cb);
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+    }
+
+    function toggleAllApks(state) {
+      if (state) {
+        selectedApks = new Set(parsedApks);
+      } else {
+        selectedApks.clear();
+      }
+      renderApkChips();
+      renderOutput();
+    }
+
+    function parsePkgsInput() {
+      const raw = document.getElementById('pkgPaste').value;
+      const lines = raw.split(/\r?\n/);
+      const found = [];
+
+      for (const line of lines) {
+        let cleaned = stripShellPrompt(line);
+        if (!cleaned) continue;
+        if (/^(adb|for)\s+/i.test(cleaned)) continue;
+
+        cleaned = cleaned.replace(/^package:/i, '').trim();
+        const tokens = cleaned.split(/\s+/);
+        for (const tok of tokens) {
+          const pkg = tok.trim();
+          if (/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)+$/.test(pkg) && !found.includes(pkg)) {
+            found.push(pkg);
+          }
+        }
+      }
+
+      found.sort((a, b) => a.localeCompare(b));
+      parsedPkgs = found;
+      selectedPkgs = new Set();
+      renderPkgChips();
+      syncInputFromPkgChips();
+      renderOutput();
+    }
+
+    function renderPkgChips() {
+      const container = document.getElementById('pkgList');
+      if (parsedPkgs.length === 0) {
+        container.innerHTML = '<span class="empty-note">尚未偵測到套件名稱（請貼上 pm list packages -3 輸出）</span>';
+        return;
+      }
+
+      container.innerHTML = '';
+      parsedPkgs.forEach((pkg) => {
+        const isChecked = selectedPkgs.has(pkg);
+        const label = document.createElement('label');
+        label.className = 'chip-item' + (isChecked ? ' checked' : '');
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = isChecked;
+        cb.onchange = () => {
+          if (cb.checked) {
+            selectedPkgs.add(pkg);
+            label.classList.add('checked');
+          } else {
+            selectedPkgs.delete(pkg);
+            label.classList.remove('checked');
+          }
+          syncInputFromPkgChips();
+          renderOutput();
+        };
+
+        const span = document.createElement('span');
+        span.textContent = pkg;
+
+        label.appendChild(cb);
+        label.appendChild(span);
+        container.appendChild(label);
+      });
+    }
+
+    function syncInputFromPkgChips() {
+      const inputEl = document.getElementById('pkgNameInput');
+      if (selectedPkgs.size > 0) {
+        inputEl.value = Array.from(selectedPkgs).join(' ');
+      }
+    }
+
+    function toggleAllPkgs(state) {
+      if (state) {
+        selectedPkgs = new Set(parsedPkgs);
+      } else {
+        selectedPkgs.clear();
+      }
+      renderPkgChips();
+      syncInputFromPkgChips();
+      renderOutput();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('tabInstall').classList.toggle('active', mode === 'install');
+      document.getElementById('tabUninstall').classList.toggle('active', mode === 'uninstall');
+      document.getElementById('uninstallPanel').style.display = mode === 'uninstall' ? 'block' : 'none';
+      updateListPkgCmd();
+      renderOutput();
+    }
+
+    function renderOutput() {
+      const outEl = document.getElementById('finalDosOutput');
+      const devices = parsedDevices.filter((d) => selectedDevices.has(d));
+
+      if (devices.length === 0) {
+        outEl.textContent = '請先在 Step 3 貼上 adb devices 輸出，並至少勾選 1 台模擬器...';
+        return;
+      }
+
+      if (currentMode === 'uninstall') {
+        const rawPkgInput = stripInvisibleChars(document.getElementById('pkgNameInput').value).trim();
+        const pkgs = rawPkgInput
+          ? rawPkgInput.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean)
+          : Array.from(selectedPkgs);
+
+        if (pkgs.length === 0) {
+          outEl.textContent = '請先貼上套件清單並勾選套件，或在上方輸入欲解除安裝的套件名稱...';
+          return;
+        }
+
+        const keepFlag = document.getElementById('keepDataCheck').checked ? '-k ' : '';
+        const cmds = [];
+
+        for (const pkg of pkgs) {
+          if (devices.length === 1) {
+            cmds.push(`adb -s ${devices[0]} uninstall ${keepFlag}${pkg}`);
+          } else {
+            cmds.push(`for %d in (${devices.join(' ')}) do adb -s %d uninstall ${keepFlag}${pkg}`);
+          }
+        }
+
+        outEl.textContent = cmds.join('\n');
+        return;
+      }
+
+      const apks = parsedApks.filter((a) => selectedApks.has(a));
+      if (apks.length === 0) {
+        outEl.textContent = '請在 Step 4 & 5 貼上 .apk 檔名清單，並至少勾選 1 個分包...';
+        return;
+      }
+
+      const apkDir = cleanPath(document.getElementById('apkDirInput').value) || 'C:\\apk\\apks_out';
+      const spoofPlay = document.getElementById('spoofPlayCheck').checked;
+      const installerFlag = spoofPlay ? ' -i com.android.vending' : '';
+      const installSubCmd = apks.length === 1 ? 'install -r' : 'install-multiple -r';
+      const fullPaths = apks.map((name) => `"${apkDir}\\${name}"`).join(' ');
+
+      if (devices.length === 1) {
+        outEl.textContent = `adb -s ${devices[0]} ${installSubCmd}${installerFlag} ${fullPaths}`;
+      } else {
+        outEl.textContent = `for %d in (${devices.join(' ')}) do adb -s %d ${installSubCmd}${installerFlag} ${fullPaths}`;
+      }
+    }
+
+    async function copyText(elementId, btn) {
+      const text = document.getElementById(elementId).textContent;
+      if (!text || text.startsWith('請先在') || text.startsWith('請在') || text.includes('<請先在')) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      const orig = btn.textContent;
+      btn.textContent = '已複製！';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1500);
+    }
+
+    document.getElementById('adbDirInput').addEventListener('input', updateHelperCommands);
+    document.getElementById('apkDirInput').addEventListener('input', updateHelperCommands);
+    document.getElementById('devicesPaste').addEventListener('input', parseDevicesInput);
+    document.getElementById('apkPaste').addEventListener('input', parseApksInput);
+    document.getElementById('pkgPaste').addEventListener('input', parsePkgsInput);
+  </script>
+</body>
+</html>
